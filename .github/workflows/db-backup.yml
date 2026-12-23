@@ -1,0 +1,55 @@
+name: Daily DB Backup
+
+on:
+  schedule:
+    # Daily at 04:00 UTC
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump public and auth schemas
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "SUPABASE_DB_URL secret is not set." >&2
+            exit 1
+          fi
+          STAMP=$(date -u +%Y-%m-%d_%H%M%S)
+          DUMP_FILE="ironwork-db-${STAMP}.dump"
+          echo "DUMP_FILE=${DUMP_FILE}" >> "$GITHUB_ENV"
+          docker run --rm postgres:17-alpine \
+            pg_dump "$SUPABASE_DB_URL" \
+            --schema=public \
+            --schema=auth \
+            --no-owner \
+            --no-privileges \
+            -Fc > "$DUMP_FILE"
+          test -s "$DUMP_FILE"
+
+      - name: Encrypt backup
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "BACKUP_PASSPHRASE secret is not set." >&2
+            exit 1
+          fi
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 \
+            -o "${DUMP_FILE}.gpg" \
+            "$DUMP_FILE" 3<<< "$BACKUP_PASSPHRASE"
+          rm -f "$DUMP_FILE"
+          test -s "${DUMP_FILE}.gpg"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.DUMP_FILE }}.gpg
+          path: ${{ env.DUMP_FILE }}.gpg
+          retention-days: 30
