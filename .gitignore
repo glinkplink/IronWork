@@ -20,9 +20,8 @@ Distribution_Validation_Plan.md
 
 # Local agent / IDE state (do not commit)
 .sally/
-# .claude/ — settings.json and hooks/ are committed; exclude only local/ephemeral files
-.claude/settings.local.json
-.claude/command-log.txt
+# Legacy Claude Code local state (hooks removed; safe to delete locally)
+.claude/
 .cursor/plans/
 .cursor/sandbox.json
 
