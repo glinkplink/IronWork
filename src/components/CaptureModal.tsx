@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { trackAnalyticsEvent } from '../lib/analytics';
 import './CaptureModal.css';
 
 interface CaptureModalProps {
@@ -13,6 +14,8 @@ interface CaptureModalProps {
   submitting: boolean;
   submitLabel?: string;
   submittingLabel?: string;
+  /** Sample / founding-tester demo job — affects defaults checkbox and analytics. */
+  isSample?: boolean;
 }
 
 export function CaptureModal({
@@ -22,15 +25,31 @@ export function CaptureModal({
   submitting,
   submitLabel = 'Create Account & Download',
   submittingLabel = 'Creating Account...',
+  isSample = false,
 }: CaptureModalProps) {
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [saveAsDefaults, setSaveAsDefaults] = useState(true);
+  const [saveAsDefaults, setSaveAsDefaults] = useState(() => !isSample);
   const [localError, setLocalError] = useState('');
+  const signupPromptShownRef = useRef(false);
+  const signupStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (signupPromptShownRef.current) return;
+    signupPromptShownRef.current = true;
+    trackAnalyticsEvent('signup_prompt_shown', { is_sample: isSample });
+  }, [isSample]);
+
+  const markSignupStarted = () => {
+    if (signupStartedRef.current) return;
+    signupStartedRef.current = true;
+    trackAnalyticsEvent('signup_started', { is_sample: isSample });
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    markSignupStarted();
     setLocalError('');
     if (!businessName.trim()) {
       setLocalError('Business name is required.');
@@ -64,7 +83,10 @@ export function CaptureModal({
               type="text"
               autoComplete="organization"
               value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
+              onChange={(e) => {
+                markSignupStarted();
+                setBusinessName(e.target.value);
+              }}
               required
               disabled={submitting}
             />
@@ -76,7 +98,10 @@ export function CaptureModal({
               type="email"
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                markSignupStarted();
+                setEmail(e.target.value);
+              }}
               required
               disabled={submitting}
             />
@@ -88,7 +113,10 @@ export function CaptureModal({
               type="password"
               autoComplete="new-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                markSignupStarted();
+                setPassword(e.target.value);
+              }}
               minLength={6}
               required
               disabled={submitting}
@@ -119,7 +147,12 @@ export function CaptureModal({
             <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Cancel
             </button>
-            <button type="submit" className="btn-primary" disabled={submitting}>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={submitting}
+              onClick={() => markSignupStarted()}
+            >
               {submitting ? submittingLabel : submitLabel}
             </button>
           </div>

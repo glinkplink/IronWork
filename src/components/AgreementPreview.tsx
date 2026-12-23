@@ -635,6 +635,7 @@ export function AgreementPreview({
           error={captureError}
           submitting={captureSubmitting}
           submitLabel={captureSubmitLabel}
+          isSample={isSampleJobForAnalytics(job)}
         />
       )}
     </div>
