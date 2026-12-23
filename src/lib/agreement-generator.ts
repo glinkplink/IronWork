@@ -116,7 +116,7 @@ export function generateAgreement(job: WelderJob, profile: BusinessProfile | nul
   const scopeItems: string[] = [];
   if (job.requested_work) scopeItems.push(job.requested_work);
   if (job.installation_included) scopeItems.push('Installation of repaired/fabricated components');
-  if (job.grinding_included) scopeItems.push('Grinding welds smooth');
+  if (job.grinding_included) scopeItems.push('Finish grinding and surface prep as scoped');
   if (job.paint_or_coating_included) scopeItems.push('Paint or coating application');
   if (job.removal_or_disassembly_included) scopeItems.push('Removal and/or disassembly of existing components');
 
@@ -224,14 +224,14 @@ export function generateAgreement(job: WelderJob, profile: BusinessProfile | nul
         { type: 'paragraph', text: completionOpeningWithWarranty },
         {
           type: 'paragraph',
-          text: `${SERVICE_PROVIDER_CAP} guarantees the welding workmanship for ${job.workmanship_warranty_days} days from the completion date.`,
+          text: `${SERVICE_PROVIDER_CAP} guarantees the workmanship on work performed under this agreement for ${job.workmanship_warranty_days} days from the completion date.`,
         },
         { type: 'paragraph', text: 'Covers:' },
         {
           type: 'bullets',
           items: [
-            'Defects in welding workmanship',
-            'Failure of weld joints under normal use',
+            'Defects in workmanship on work performed under this agreement',
+            'Failure of completed work under normal use',
           ],
         },
         { type: 'paragraph', text: 'Does NOT Cover:' },
@@ -243,7 +243,7 @@ export function generateAgreement(job: WelderJob, profile: BusinessProfile | nul
             'Damage from accidents, impacts, or overloading',
             'Normal wear and tear',
             'Rust or corrosion (unless specifically coated)',
-            'Structural failures unrelated to the weld repair',
+            'Structural failures unrelated to the work performed under this agreement',
           ],
         },
       ],

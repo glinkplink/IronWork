@@ -68,6 +68,8 @@ vi.mock('../../hooks/useWorkOrderDraft', () => ({
       closeUnsavedModal: vi.fn(),
       continueEditingWorkOrder: vi.fn(),
       doCreateNewAgreement: vi.fn(),
+      loadSampleJob: vi.fn(),
+      discardUnsavedWorkOrder: vi.fn(),
     },
   }),
 }));
