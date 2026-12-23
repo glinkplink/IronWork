@@ -56,6 +56,11 @@ declare module '@scope-server/lib/rate-limit.mjs' {
   export function getClientIp(req: IncomingMessage): string;
 }
 
+declare module '@scope-server/lib/static-path-policy.mjs' {
+  export function isSensitiveProbePath(normalizedPath: string): boolean;
+  export function shouldServeSpaFallback(normalizedPath: string): boolean;
+}
+
 declare module '@scope-server/stripe-routes.mjs' {
   export function resetStripeServiceSupabaseSingleton(): void;
   export function tryHandleStripeRoute(

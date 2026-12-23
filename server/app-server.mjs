@@ -29,6 +29,7 @@ import {
   buildHeaderTemplate,
   resolvePdfHeaderSlots,
 } from './lib/pdf-templates.mjs';
+import { shouldServeSpaFallback } from './lib/static-path-policy.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,12 +125,6 @@ function getMimeType(filePath) {
     default:
       return 'application/octet-stream';
   }
-}
-
-function shouldServeSpaFallback(normalizedPath) {
-  if (normalizedPath === '/' || normalizedPath === '/index.html') return true;
-  if (normalizedPath === '/assets' || normalizedPath.startsWith('/assets/')) return false;
-  return path.posix.extname(normalizedPath) === '';
 }
 
 function getCacheControlHeader(normalizedPath, mimeType) {

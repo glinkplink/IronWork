@@ -36,6 +36,7 @@ import { getJobById, updateJob } from '../lib/db/jobs';
 import { getClientById } from '../lib/db/clients';
 import { formatEsignTimestamp } from '../lib/esign-live';
 import { getEsignProgressModel } from '../lib/esign-progress';
+import { classifyWorkOrderActivation, trackAnalyticsEvent } from '../lib/analytics';
 import { getWorkOrderSignatureState } from '../lib/work-order-signature';
 import { agreementSectionsToHtml } from '../lib/agreement-sections-html';
 import { buildCombinedWorkOrderAndChangeOrdersHtml } from '../lib/change-order-generator';
@@ -377,6 +378,10 @@ export function WorkOrderDetailPage({
         providerPhone: footerMeta.providerPhone,
       });
       downloadAgreementPdfBlob(blob, welderJob);
+      trackAnalyticsEvent('work_order_pdf_download', {
+        activation: classifyWorkOrderActivation(welderJob),
+        context: 'detail',
+      });
       const { data, error } = await markJobDownloaded(job.id);
       if (error) {
         setPdfError(`PDF downloaded, but could not update status: ${error.message}.`);
@@ -499,6 +504,12 @@ export function WorkOrderDetailPage({
     setEsignBusy(true);
     try {
       const r = await sendWorkOrderForSignature(job.id, await buildEsignPayload());
+      if (welderJob) {
+        trackAnalyticsEvent('esign_send_requested', {
+          activation: classifyWorkOrderActivation(welderJob),
+          context: 'detail',
+        });
+      }
       onJobUpdated?.(mergeEsignResponseIntoJob(job, r));
       await refreshJobRow();
     } catch (e) {

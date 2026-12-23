@@ -21,6 +21,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { toUserFacingError } from '../lib/user-facing-error';
 import { LandingPreviewModal } from './LandingPreviewModal';
+import { trackAnalyticsEvent } from '../lib/analytics';
 import './HomePage.css';
 import './WorkOrdersPage.css';
 
@@ -612,7 +613,10 @@ export function HomePage({
               <DocThumbnail
                 htmlMarkup={LANDING_WO_PREVIEW_HTML}
                 ariaLabel="Open full work order preview"
-                onClick={() => setLandingPreview('work-order')}
+                onClick={() => {
+                  trackAnalyticsEvent('demo_preview_open', { kind: 'work-order' });
+                  setLandingPreview('work-order');
+                }}
               />
               <p className="home-shot-hint">Work Order PDF — numbered sections, e-signed</p>
             </div>
@@ -620,7 +624,10 @@ export function HomePage({
               <DocThumbnail
                 htmlMarkup={LANDING_INVOICE_PREVIEW_HTML}
                 ariaLabel="Open full invoice preview"
-                onClick={() => setLandingPreview('invoice')}
+                onClick={() => {
+                  trackAnalyticsEvent('demo_preview_open', { kind: 'invoice' });
+                  setLandingPreview('invoice');
+                }}
               />
               <p className="home-shot-hint">Invoice PDF — Stripe payment link baked in</p>
             </div>

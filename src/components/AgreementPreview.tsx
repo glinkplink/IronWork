@@ -28,6 +28,7 @@ import { CaptureModal } from './CaptureModal';
 import { toUserFacingError } from '../lib/user-facing-error';
 import { useScaledPreview } from '../hooks/useScaledPreview';
 import { supabase } from '../lib/supabase';
+import { classifyWorkOrderActivation, trackAnalyticsEvent } from '../lib/analytics';
 import './ScaledPreview.css';
 import './AgreementPreview.css';
 
@@ -382,12 +383,20 @@ export function AgreementPreview({
       savedJobId = data.id;
       const isNewInsert = !existingJobId;
       await Promise.resolve(onSaveSuccess(data.id, isNewInsert));
+      if (isNewInsert) {
+        trackAnalyticsEvent('work_order_created', {
+          activation: classifyWorkOrderActivation(job),
+        });
+      }
     }
 
     try {
       const blob = await fetchAgreementPdfBlob(job, profile, documentRef.current);
       downloadAgreementPdfBlob(blob, job);
       if (savedJobId) await markJobDownloaded(savedJobId).catch(() => {});
+      trackAnalyticsEvent('work_order_pdf_download', {
+        activation: classifyWorkOrderActivation(job),
+      });
       setConfirmationMessage(
         wroteToDb
           ? `WO #${String(job.wo_number).padStart(4, '0')} saved. PDF downloaded.`
@@ -466,13 +475,23 @@ export function AgreementPreview({
         }
         jobId = data.id;
         setHasPersistedViaDownloadOnce(true);
-        await Promise.resolve(onSaveSuccess(data.id, !existingJobId));
+        const isNewInsert = !existingJobId;
+        await Promise.resolve(onSaveSuccess(data.id, isNewInsert));
+        if (isNewInsert) {
+          trackAnalyticsEvent('work_order_created', {
+            activation: classifyWorkOrderActivation(job),
+          });
+        }
       } else if (!jobId) {
         setEsignError('Save the work order once before sending for signature.');
         return;
       }
 
       await performEsignSend(jobId, job, profile);
+      trackAnalyticsEvent('esign_send_requested', {
+        activation: classifyWorkOrderActivation(job),
+        context: 'preview',
+      });
       setConfirmationMessage(
         `Signature request sent. WO #${String(job.wo_number).padStart(4, '0')} — customer will receive an email.`
       );

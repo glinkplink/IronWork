@@ -28,6 +28,7 @@ import { useChangeOrderFlow } from './hooks/useChangeOrderFlow';
 import { useWorkOrderDraft } from './hooks/useWorkOrderDraft';
 import { normalizeOwnerFullName } from './lib/owner-name';
 import { clearPendingCapture, readPendingCapture, savePendingCapture } from './lib/pending-capture';
+import { trackAnalyticsEvent } from './lib/analytics';
 import './App.css';
 
 const loadAgreementPreview = () =>
@@ -259,6 +260,7 @@ function App() {
     }
 
     setProfile(createdProfile);
+    trackAnalyticsEvent('registration_complete');
 
     return {
       status: 'ready' as const,
