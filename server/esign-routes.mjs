@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { buildEsignRowFromSubmission, pickCustomerSubmitter, DOCUSEAL_CUSTOMER_ROLE } from './docuseal-esign-state.mjs';
 import { log } from './lib/logger.mjs';
 import { isPayloadTooLarge } from './lib/payload-error.mjs';
+import { checkRateLimit } from './lib/rate-limit.mjs';
 
 /** Max UTF-8 bytes for all HTML fields forwarded to DocuSeal on send (abuse / accident guard). */
 const ESIGN_MAX_HTML_BYTES = 2 * 1024 * 1024;
@@ -380,6 +381,44 @@ async function verifySubmissionForFormWebhook(job, webhookData) {
   };
 }
 
+function rejectIfEsignSendRateLimited(userId, res, sendJson) {
+  if (!checkRateLimit(`esign:user:${userId}`, 5, 60 * 1000)) {
+    sendJson(res, 429, { error: 'Too many requests.' });
+    return true;
+  }
+  return false;
+}
+
+async function userOwnsEsignSignedDocumentUrl(supabase, userId, docUrl) {
+  const { data: jobRow, error: jobErr } = await supabase
+    .from('jobs')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('esign_signed_document_url', docUrl)
+    .limit(1)
+    .maybeSingle();
+  if (jobErr) {
+    log.error('esign document download job lookup', log.errCtx(jobErr));
+    return { allowed: false, status: 500, error: 'Could not verify document access.' };
+  }
+  if (jobRow) return { allowed: true };
+
+  const { data: coRow, error: coErr } = await supabase
+    .from('change_orders')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('esign_signed_document_url', docUrl)
+    .limit(1)
+    .maybeSingle();
+  if (coErr) {
+    log.error('esign document download change order lookup', log.errCtx(coErr));
+    return { allowed: false, status: 500, error: 'Could not verify document access.' };
+  }
+  if (coRow) return { allowed: true };
+
+  return { allowed: false, status: 404, error: 'Signed document not found.' };
+}
+
 function matchEsignPath(method, pathname) {
   if (method === 'POST' && pathname === '/api/webhooks/docuseal') {
     return { kind: 'webhook' };
@@ -443,6 +482,12 @@ async function handleDocumentDownload(req, res, sendJson) {
     return;
   }
 
+  const ownership = await userOwnsEsignSignedDocumentUrl(supabase, userData.user.id, docUrl);
+  if (!ownership.allowed) {
+    sendJson(res, ownership.status, { error: ownership.error });
+    return;
+  }
+
   const apiKey = env('DOCUSEAL_API_KEY');
   if (!apiKey) {
     sendJson(res, 503, { error: 'E-sign is temporarily unavailable.' });
@@ -497,6 +542,7 @@ async function handleSend(req, res, readJsonBody, sendJson, sendText, jobId) {
     return;
   }
   const userId = userData.user.id;
+  if (rejectIfEsignSendRateLimited(userId, res, sendJson)) return;
 
   const { data: job, error: jobErr } = await supabase
     .from('jobs')
@@ -611,6 +657,7 @@ async function handleResend(req, res, readJsonBody, sendJson, jobId) {
     return;
   }
   const userId = userData.user.id;
+  if (rejectIfEsignSendRateLimited(userId, res, sendJson)) return;
 
   const { data: job, error: jobErr } = await supabase
     .from('jobs')
@@ -970,6 +1017,7 @@ async function handleCoSend(req, res, readJsonBody, sendJson, sendText, coId) {
     return;
   }
   const userId = userData.user.id;
+  if (rejectIfEsignSendRateLimited(userId, res, sendJson)) return;
 
   const { data: co, error: coErr } = await supabase
     .from('change_orders')
@@ -1092,6 +1140,7 @@ async function handleCoResend(req, res, readJsonBody, sendJson, coId) {
     return;
   }
   const userId = userData.user.id;
+  if (rejectIfEsignSendRateLimited(userId, res, sendJson)) return;
 
   const { data: co, error: coErr } = await supabase
     .from('change_orders')

@@ -1,7 +1,7 @@
 import { verifyBearerUser } from './auth.mjs';
 import { readJsonBody } from './body.mjs';
 import { MAX_JSON_BODY_PDF } from './body-limits.mjs';
-import { checkRateLimit, getClientIp } from './rate-limit.mjs';
+import { checkRateLimit } from './rate-limit.mjs';
 import { isPayloadTooLarge } from './payload-error.mjs';
 
 const COMMON_HEADERS = { 'X-Content-Type-Options': 'nosniff' };
@@ -12,21 +12,20 @@ function sendJson(res, statusCode, payload) {
 }
 
 /**
- * POST /api/pdf: rate limit → Bearer auth → bounded JSON body → PDF handler.
+ * POST /api/pdf: Bearer auth → per-user rate limit → bounded JSON body → PDF handler.
  * Auth runs before buffering the full body.
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  * @param {(res: import('node:http').ServerResponse, body: unknown) => Promise<boolean>} handlePdfRequest
  */
 export async function runPostPdfApi(req, res, handlePdfRequest) {
-  const clientIp = getClientIp(req);
-  if (!checkRateLimit(`pdf:${clientIp}`, 10, 60 * 1000)) {
-    sendJson(res, 429, { error: 'Too many requests.' });
-    return;
-  }
   const auth = await verifyBearerUser(req);
   if (!auth.ok) {
     sendJson(res, auth.status, { error: auth.error });
+    return;
+  }
+  if (!checkRateLimit(`pdf:user:${auth.userId}`, 10, 60 * 1000)) {
+    sendJson(res, 429, { error: 'Too many requests.' });
     return;
   }
   let body;
