@@ -10,6 +10,7 @@ import {
 import { countPendingChangeOrders } from './invoice-routes.mjs';
 import { log } from './lib/logger.mjs';
 import { isPayloadTooLarge } from './lib/payload-error.mjs';
+import { checkRateLimit } from './lib/rate-limit.mjs';
 import { createClient } from '@supabase/supabase-js';
 
 let serviceSupabaseSingleton = null;
@@ -222,6 +223,10 @@ async function handleConnectStart(req, res, sendJson) {
   if (!auth) return;
 
   const { supabase, userId } = auth;
+  if (!checkRateLimit(`stripe-connect:user:${userId}`, 5, 60 * 1000)) {
+    sendJson(res, 429, { error: 'Too many requests.' });
+    return;
+  }
   const { data: profile, error: profileErr } = await getProfileByUserId(supabase, userId);
 
   if (profileErr) {
@@ -336,6 +341,10 @@ async function handleInvoicePaymentLink(req, res, sendJson, invoiceId) {
   if (!auth) return;
 
   const { supabase, userId } = auth;
+  if (!checkRateLimit(`stripe-payment-link:user:${userId}`, 5, 60 * 1000)) {
+    sendJson(res, 429, { error: 'Too many requests.' });
+    return;
+  }
   const { data: invoice, error: invoiceErr } = await supabase
     .from('invoices')
     .select('*')

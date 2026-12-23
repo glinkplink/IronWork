@@ -6,6 +6,7 @@ import { esc } from './lib/html-escape.mjs';
 import { log } from './lib/logger.mjs';
 import { preparePdfPageForRendering } from './lib/pdf-puppeteer.mjs';
 import { isPayloadTooLarge } from './lib/payload-error.mjs';
+import { checkRateLimit } from './lib/rate-limit.mjs';
 import { buildHeaderTemplate } from './lib/pdf-templates.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
@@ -292,6 +293,10 @@ async function handleInvoiceSend(req, res, { readJsonBody, sendJson }) {
     return true;
   }
   const userId = userData.user.id;
+  if (!checkRateLimit(`invoice:user:${userId}`, 5, 60 * 1000)) {
+    sendJson(res, 429, { error: 'Too many requests.' });
+    return true;
+  }
 
   const invoiceId = invoiceIdFromPath(req, 'send');
   if (!invoiceId) {

@@ -25,10 +25,11 @@ import { runPostPdfApi } from '@scope-server/lib/post-pdf-api.mjs';
 import { PayloadTooLargeError } from '@scope-server/lib/payload-error.mjs';
 import { resetRateLimitWindows } from '@scope-server/lib/rate-limit.mjs';
 
-function mockReq() {
+function mockReq(xff = '203.0.113.9') {
   const stream = new PassThrough();
   const req = stream as unknown as IncomingMessage;
-  req.headers = { 'x-forwarded-for': '203.0.113.9' };
+  req.headers = { 'x-forwarded-for': xff };
+  req.socket = { remoteAddress: '10.0.0.1' } as IncomingMessage['socket'];
   req.method = 'POST';
   req.url = '/api/pdf';
   return { req, stream };
@@ -85,7 +86,7 @@ describe('runPostPdfApi', () => {
     expect(res.statusCode).toBe(413);
   });
 
-  it('returns 429 when PDF rate limit is exhausted (before auth and body read)', async () => {
+  it('returns 429 when per-user PDF rate limit is exhausted (after auth, before body read)', async () => {
     verifyBearerUserMock.mockResolvedValue({ ok: true, userId: 'u1' });
     readJsonBodyMock.mockResolvedValue({ html: '<p>x</p>' });
     const handlePdf = vi.fn().mockResolvedValue(true);
@@ -99,7 +100,24 @@ describe('runPostPdfApi', () => {
     const res = captureRes();
     await runPostPdfApi(req, res, handlePdf);
     expect(res.statusCode).toBe(429);
-    expect(verifyBearerUserMock).toHaveBeenCalledTimes(10);
+    expect(verifyBearerUserMock).toHaveBeenCalledTimes(11);
     expect(readJsonBodyMock).toHaveBeenCalledTimes(10);
+  });
+
+  it('does not let spoofed X-Forwarded-For bypass the per-user PDF rate limit', async () => {
+    verifyBearerUserMock.mockResolvedValue({ ok: true, userId: 'u1' });
+    readJsonBodyMock.mockResolvedValue({ html: '<p>x</p>' });
+    const handlePdf = vi.fn().mockResolvedValue(true);
+    for (let i = 0; i < 10; i++) {
+      const { req } = mockReq(`198.51.100.${i}, 10.0.0.1`);
+      const res = captureRes();
+      await runPostPdfApi(req, res, handlePdf);
+      expect(res.statusCode).toBe(0);
+    }
+    const { req } = mockReq('203.0.113.99, 10.0.0.1');
+    const res = captureRes();
+    await runPostPdfApi(req, res, handlePdf);
+    expect(res.statusCode).toBe(429);
+    expect(handlePdf).toHaveBeenCalledTimes(10);
   });
 });

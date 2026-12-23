@@ -26,6 +26,7 @@ import {
   tryHandleEsignRoute,
   resetEsignServiceSupabaseSingleton,
 } from '@scope-server/esign-routes.mjs';
+import { resetRateLimitWindows } from '@scope-server/lib/rate-limit.mjs';
 
 type ProcEnv = Record<string, string | undefined>;
 function nodeEnv(): ProcEnv {
@@ -35,7 +36,44 @@ function nodeEnv(): ProcEnv {
 const JOB_UUID = '550e8400-e29b-41d4-a716-446655440000';
 const OTHER_JOB_UUID = '550e8400-e29b-41d4-a716-446655440099';
 const USER_UUID = '660e8400-e29b-41d4-a716-446655440001';
+const OTHER_USER_UUID = '660e8400-e29b-41d4-a716-446655440099';
 const CO_UUID = '770e8400-e29b-41d4-a716-446655440002';
+
+function mockSignedDocumentDownloadSupabase(opts: {
+  userId: string;
+  ownedOnJobs?: boolean;
+  ownedOnChangeOrders?: boolean;
+}) {
+  const signedDocChain = (owned: boolean) => ({
+    select: vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          limit: vi.fn(() => ({
+            maybeSingle: vi.fn(async () => ({
+              data: owned ? { id: JOB_UUID } : null,
+              error: null,
+            })),
+          })),
+        })),
+      })),
+    })),
+  });
+
+  createClientMock.mockReturnValue({
+    auth: {
+      getUser: vi.fn(async () => ({ data: { user: { id: opts.userId } }, error: null })),
+    },
+    from: vi.fn((table: string) => {
+      if (table === 'jobs') {
+        return signedDocChain(Boolean(opts.ownedOnJobs));
+      }
+      if (table === 'change_orders') {
+        return signedDocChain(Boolean(opts.ownedOnChangeOrders));
+      }
+      return signedDocChain(false);
+    }),
+  });
+}
 
 function captureRes() {
   let status = 0;
@@ -285,6 +323,7 @@ describe('tryHandleEsignRoute', () => {
       })),
     });
     resetEsignServiceSupabaseSingleton();
+    resetRateLimitWindows();
   });
 
   afterEach(() => {
@@ -354,16 +393,10 @@ describe('tryHandleEsignRoute', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('allows another docuseal.com subdomain and streams upstream PDF bytes', async () => {
+    it('allows tenant to download their own signed document URL and streams PDF bytes', async () => {
       const res = captureStreamingRes();
-      createClientMock.mockReturnValue({
-        auth: {
-          getUser: vi.fn(async () => ({ data: { user: { id: USER_UUID } }, error: null })),
-        },
-        from: vi.fn(),
-      });
-
       const docUrl = 'https://app.docuseal.com/files/signed-abc.pdf';
+      mockSignedDocumentDownloadSupabase({ userId: USER_UUID, ownedOnJobs: true });
       const encoder = new TextEncoder();
       const pdfMarker = '%PDF-1.4 test';
       const fetchMock = vi.mocked(globalThis.fetch);
@@ -392,6 +425,44 @@ describe('tryHandleEsignRoute', () => {
       expect(res.status).toBe(200);
       expect(res.combinedBody.toString('utf8')).toBe(pdfMarker);
       expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects another tenant requesting a signed document URL they do not own', async () => {
+      const res = captureRes();
+      const docUrl = 'https://app.docuseal.com/files/signed-abc.pdf';
+      mockSignedDocumentDownloadSupabase({ userId: OTHER_USER_UUID });
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockClear();
+
+      const req = {
+        method: 'GET',
+        url: `/api/esign/documents/download?url=${encodeURIComponent(docUrl)}`,
+        headers: { authorization: 'Bearer good-token' },
+      };
+      const handled = await tryHandleEsignRoute(req as never, res as never, defaultHelpers());
+      expect(handled).toBe(true);
+      expect(res.status).toBe(404);
+      const j = JSON.parse(res.body) as { error?: string };
+      expect(j.error).toMatch(/not found/i);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects arbitrary DocuSeal URLs not stored on owned jobs or change orders', async () => {
+      const res = captureRes();
+      mockSignedDocumentDownloadSupabase({ userId: USER_UUID });
+      const fetchMock = vi.mocked(globalThis.fetch);
+      fetchMock.mockClear();
+
+      const docUrl = 'https://app.docuseal.com/files/someone-elses.pdf';
+      const req = {
+        method: 'GET',
+        url: `/api/esign/documents/download?url=${encodeURIComponent(docUrl)}`,
+        headers: { authorization: 'Bearer good-token' },
+      };
+      const handled = await tryHandleEsignRoute(req as never, res as never, defaultHelpers());
+      expect(handled).toBe(true);
+      expect(res.status).toBe(404);
+      expect(fetchMock).not.toHaveBeenCalled();
     });
   });
 

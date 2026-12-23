@@ -10,7 +10,6 @@ import { tryHandleEsignRoute } from './esign-routes.mjs';
 import { tryHandleStripeRoute } from './stripe-routes.mjs';
 import { tryHandleInvoiceRoute } from './invoice-routes.mjs';
 import { tryHandleJobsRoute } from './jobs-routes.mjs';
-import { checkRateLimit, getClientIp } from './lib/rate-limit.mjs';
 import { log } from './lib/logger.mjs';
 import { initSentry, captureException, Sentry } from './lib/sentry.mjs';
 import { readRawBody as readRawBodyLib, readJsonBody as readJsonBodyLib } from './lib/body.mjs';
@@ -255,18 +254,6 @@ async function createAppServer() {
 
     const pathOnly = String(req.url || '').split('?')[0] || '/';
 
-    // Rate limit: 5 req/min per IP for esign send/resend (before handler)
-    if (
-      req.method === 'POST' &&
-      /^\/api\/esign\/(work-orders|change-orders)\/[\w-]+\/(send|resend)$/.test(pathOnly)
-    ) {
-      const clientIp = getClientIp(req);
-      if (!checkRateLimit(`esign:${clientIp}`, 5, 60 * 1000)) {
-        sendJson(res, 429, { error: 'Too many requests.' });
-        return;
-      }
-    }
-
     const handledEsign = await tryHandleEsignRoute(req, res, {
       readJsonBody: readJsonBodyDefault,
       sendJson,
@@ -274,33 +261,6 @@ async function createAppServer() {
     });
     if (handledEsign) {
       return;
-    }
-
-    // Rate limit: 5 req/min per IP for Stripe Connect start
-    if (req.method === 'POST' && pathOnly === '/api/stripe/connect/start') {
-      const clientIp = getClientIp(req);
-      if (!checkRateLimit(`stripe-connect:${clientIp}`, 5, 60 * 1000)) {
-        sendJson(res, 429, { error: 'Too many requests.' });
-        return;
-      }
-    }
-
-    // Rate limit: 5 req/min per IP for invoice send
-    if (req.method === 'POST' && /^\/api\/invoices\/[\w-]+\/send$/.test(pathOnly)) {
-      const clientIp = getClientIp(req);
-      if (!checkRateLimit(`invoice:${clientIp}`, 5, 60 * 1000)) {
-        sendJson(res, 429, { error: 'Too many requests.' });
-        return;
-      }
-    }
-
-    // Rate limit: payment-link creation only (not webhook)
-    if (req.method === 'POST' && /^\/api\/stripe\/invoices\/[0-9a-fA-F-]{36}\/payment-link$/.test(pathOnly)) {
-      const clientIp = getClientIp(req);
-      if (!checkRateLimit(`stripe-payment-link:${clientIp}`, 5, 60 * 1000)) {
-        sendJson(res, 429, { error: 'Too many requests.' });
-        return;
-      }
     }
 
     const handledInvoice = await tryHandleInvoiceRoute(req, res, {
