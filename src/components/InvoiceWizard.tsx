@@ -17,6 +17,7 @@ import type { MaterialRow, LaborRow } from '../lib/invoice-line-items';
 import { PAYMENT_METHOD_OPTIONS, normalizePaymentMethods } from '../lib/payment-methods';
 import { DEFAULT_TAX_RATE, normalizeTaxRate, percentValueToTaxRate, taxRateToPercentValue } from '../lib/tax';
 import { getChangeOrderSignatureState, isChangeOrderSignatureSatisfied } from '../lib/change-order-signature';
+import { trackAnalyticsEvent } from '../lib/analytics';
 import './InvoiceWizard.css';
 
 type PricingSubStep = 'labor' | 'materials';
@@ -477,6 +478,7 @@ export function InvoiceWizard({
           setError(cErr?.message || 'Could not create invoice.');
           return;
         }
+        trackAnalyticsEvent('invoice_created', { activation: 'genuine' });
         onSuccess(data);
       }
     } finally {

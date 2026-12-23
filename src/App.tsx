@@ -28,6 +28,8 @@ import { useChangeOrderFlow } from './hooks/useChangeOrderFlow';
 import { useWorkOrderDraft } from './hooks/useWorkOrderDraft';
 import { normalizeOwnerFullName } from './lib/owner-name';
 import { clearPendingCapture, readPendingCapture, savePendingCapture } from './lib/pending-capture';
+import { useAnalyticsPageviews } from './hooks/useAnalyticsPageviews';
+import { trackAnalyticsEvent } from './lib/analytics';
 import './App.css';
 
 const loadAgreementPreview = () =>
@@ -134,6 +136,7 @@ function renderLazyPage(page: ReactNode) {
 }
 
 function App() {
+  useAnalyticsPageviews();
   const [workOrdersSuccessBanner, setWorkOrdersSuccessBanner] = useState<string | null>(null);
   const { view, routeParams, navigateTo, replaceView } = useAppNavigation();
   const {
@@ -259,6 +262,7 @@ function App() {
     }
 
     setProfile(createdProfile);
+    trackAnalyticsEvent('registration_complete');
 
     return {
       status: 'ready' as const,

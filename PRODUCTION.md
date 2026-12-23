@@ -28,7 +28,15 @@ Everything in this section requires action outside the codebase — Stripe dashb
 - [x] **Apply all migrations** if not already done — paste each file from `supabase/migrations/` into SQL Editor in order, or run `npx supabase db push` from local
   - Confirm through `0022_update_work_orders_rpcs_offline_signed.sql` (`offline_signed_at` on `jobs` plus dashboard RPC exposure)
 - [x] **Confirm RLS is enabled** on all tables (Dashboard → Table Editor → each table → RLS toggle)
-- [ ] **Set up a backup schedule** if not already configured (Dashboard → Database → Backups) (not doing this yet as it requires a paid plan)
+- [ ] **Set up a backup schedule** if not already configured (Dashboard → Database → Backups) (requires Supabase paid plan for PITR)
+- [ ] **Low-cost backup runbook (no new vendor)** — Weekly: Supabase Dashboard → **Database → Backups** confirm latest snapshot (paid) **or** SQL Editor → `pg_dump` via [connection string](https://supabase.com/docs/guides/database/connecting-to-postgres) to encrypted local storage; document restore drill on a scratch project quarterly. App secrets live in Render env — export env group to a password manager when they change.
+
+### Security verification (beta)
+
+- [ ] **`npm run test:security`** — ephemeral users; cross-tenant REST/RPC checks against **production** `SUPABASE_URL` (uses `.env.local` server keys; does not print secrets)
+- [ ] **`npm run verify:production-readiness`** — local env smoke + optional `dist/` Umami check + live `ironwork.app` probe paths (non-destructive)
+- [ ] **Migrations parity** — SQL Editor: `select version from supabase_migrations.schema_migrations order by version;` compared to `supabase/migrations/*.sql` prefixes
+- [ ] **Supabase Security Advisor** — Dashboard → **Advisors** → Security; resolve ERROR/WARN before beta if any affect exposed tables
 
 ### Render (or your PaaS of choice)
 
@@ -46,9 +54,10 @@ Everything in this section requires action outside the codebase — Stripe dashb
   DOCUSEAL_WEBHOOK_HEADER_NAME=...             # exact header name from DocuSeal webhook settings
   DOCUSEAL_WEBHOOK_HEADER_VALUE=...            # raw secret, not hashed
   VITE_GEOAPIFY_API_KEY=...                    # optional — job site autocomplete
+  VITE_UMAMI_WEBSITE_ID=...                    # build-time — Umami website id (Dockerfile ARG; injects into index.html)
   SENTRY_DSN=https://your-sentry-dsn
   ```
-- [x] **Set `VITE_*` vars as build-time args** (Render: Environment → add to Build env vars) — these are baked into the client bundle at build time, not runtime
+- [x] **Set `VITE_*` vars as build-time args** (Render: Environment → add to Build env vars) — these are baked into the client bundle at build time, not runtime. **`VITE_UMAMI_WEBSITE_ID` must be a build arg** or production will ship the literal `%VITE_UMAMI_WEBSITE_ID%` placeholder and analytics will not record.
 - [x] **Verify the health check** after first deploy: `curl https://[your-domain]/api/pdf/health` → `{"ok":true}`
 - [ ] **Set an appropriate plan** — Puppeteer + Chromium needs at least 512MB RAM; 1GB recommended
 - [x] **Confirm Docker build is used** (the repo has a `Dockerfile` — set Render to use Docker deploy, not static)

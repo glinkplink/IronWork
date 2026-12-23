@@ -5,9 +5,31 @@ import react from '@vitejs/plugin-react';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const UMAMI_SCRIPT_RE =
+  /\s*<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>\s*/;
+
+function injectUmamiWebsiteId(html: string): string {
+  const websiteId = process.env.VITE_UMAMI_WEBSITE_ID?.trim();
+  if (!websiteId) {
+    return html.replace(UMAMI_SCRIPT_RE, '\n');
+  }
+  if (html.includes('%VITE_UMAMI_WEBSITE_ID%')) {
+    return html.replace(/%VITE_UMAMI_WEBSITE_ID%/g, websiteId);
+  }
+  return html;
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'ironwork-umami-html',
+      transformIndexHtml(html) {
+        return injectUmamiWebsiteId(html);
+      },
+    },
+  ],
   build: {
     modulePreload: {
       resolveDependencies(_filename, deps, context) {
