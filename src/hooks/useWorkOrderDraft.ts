@@ -9,6 +9,11 @@ import {
   DEFAULT_LATE_FEE_RATE,
   DEFAULT_PAYMENT_TERMS_DAYS,
 } from '../lib/payment-terms';
+import { trackAnalyticsEvent } from '../lib/analytics';
+import {
+  buildFoundingTesterSampleJob,
+  setSampleDraftSessionActive,
+} from '../lib/founding-tester-sample';
 import type { AppRouteParams, AppView } from './useAppNavigation';
 
 export type LoadProfileFn = (options?: { silent?: boolean }) => void | Promise<void>;
@@ -76,6 +81,15 @@ function scrollWindowToTop() {
   window.scrollTo(0, 0);
 }
 
+function draftHasUnsavedChanges(d: WorkOrderDraftState): boolean {
+  return (
+    d.woIsOpen &&
+    d.currentJobId === null &&
+    d.draftBaseline !== null &&
+    JSON.stringify(d.job) !== JSON.stringify(d.draftBaseline)
+  );
+}
+
 export function useWorkOrderDraft(
   profile: BusinessProfile | null,
   userId: string | null,
@@ -89,6 +103,7 @@ export function useWorkOrderDraft(
   }));
 
   const draftRef = useRef(draft);
+  const pendingAfterDiscardRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
@@ -126,6 +141,7 @@ export function useWorkOrderDraft(
   const doCreateNewAgreement = useCallback(
     (currentProfile: BusinessProfile | null) => {
       onNewDraft?.();
+      setSampleDraftSessionActive(false);
       const nextDraft = buildNewAgreementDraft(currentProfile);
       setDraft((d) => ({
         ...d,
@@ -140,23 +156,57 @@ export function useWorkOrderDraft(
     [navigateTo, onNewDraft]
   );
 
+  const doLoadSampleJob = useCallback(
+    (currentProfile: BusinessProfile | null) => {
+      onNewDraft?.();
+      const nextDraft = buildFoundingTesterSampleJob(currentProfile);
+      setSampleDraftSessionActive(true);
+      trackAnalyticsEvent('sample_started');
+      setDraft((d) => ({
+        ...d,
+        job: nextDraft,
+        draftBaseline: nextDraft,
+        currentJobId: null,
+        woIsOpen: true,
+        showUnsavedModal: false,
+        woCounterPersistError: null,
+      }));
+      navigateTo('form');
+      scrollWindowToTop();
+    },
+    [navigateTo, onNewDraft]
+  );
+
   const createNewAgreement = useCallback(() => {
     const d = draftRef.current;
-    const hasUnsavedChanges =
-      d.woIsOpen &&
-      d.currentJobId === null &&
-      d.draftBaseline !== null &&
-      JSON.stringify(d.job) !== JSON.stringify(d.draftBaseline);
-
-    if (hasUnsavedChanges) {
+    if (draftHasUnsavedChanges(d)) {
+      pendingAfterDiscardRef.current = () => doCreateNewAgreement(profile);
       setDraft((prev) => ({ ...prev, showUnsavedModal: true }));
       return;
     }
     doCreateNewAgreement(profile);
   }, [profile, doCreateNewAgreement]);
 
+  const loadSampleJob = useCallback(() => {
+    const d = draftRef.current;
+    if (draftHasUnsavedChanges(d)) {
+      pendingAfterDiscardRef.current = () => doLoadSampleJob(profile);
+      setDraft((prev) => ({ ...prev, showUnsavedModal: true }));
+      return;
+    }
+    doLoadSampleJob(profile);
+  }, [profile, doLoadSampleJob]);
+
   const closeUnsavedModal = useCallback(() => {
+    pendingAfterDiscardRef.current = null;
     setDraft((d) => ({ ...d, showUnsavedModal: false }));
+  }, []);
+
+  const discardUnsavedWorkOrder = useCallback(() => {
+    const run = pendingAfterDiscardRef.current;
+    pendingAfterDiscardRef.current = null;
+    setDraft((d) => ({ ...d, showUnsavedModal: false }));
+    run?.();
   }, []);
 
   const continueEditingWorkOrder = useCallback(() => {
@@ -167,6 +217,7 @@ export function useWorkOrderDraft(
   const restorePendingAgreement = useCallback(
     (job: WelderJob) => {
       onNewDraft?.();
+      setSampleDraftSessionActive(false);
       setDraft((d) => ({
         ...d,
         job,
@@ -226,6 +277,8 @@ export function useWorkOrderDraft(
       closeUnsavedModal,
       continueEditingWorkOrder,
       restorePendingAgreement,
+      loadSampleJob,
+      discardUnsavedWorkOrder,
       handleSaveSuccess,
       dismissWoCounterError,
     },
