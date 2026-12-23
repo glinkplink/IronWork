@@ -48,25 +48,25 @@ const LANDING_WO_PREVIEW_HTML = `
             </tr>
             <tr>
               <td class="table-label">Name</td>
-              <td class="table-value">Mike's Custom Fabrications</td>
-              <td class="table-value">John Smith</td>
+              <td class="table-value">Ridgeline Mechanical LLC</td>
+              <td class="table-value">Alex Morgan</td>
             </tr>
             <tr>
               <td class="table-label">Phone</td>
-              <td class="table-value">(484) 654-1525</td>
-              <td class="table-value">(651) 548-6548</td>
+              <td class="table-value">(555) 010-0198</td>
+              <td class="table-value">(555) 010-0199</td>
             </tr>
             <tr>
               <td class="table-label">Email</td>
-              <td class="table-value">mikey@customfab.com</td>
-              <td class="table-value">johnsmith@industry.com</td>
+              <td class="table-value">service@example.com</td>
+              <td class="table-value">alex.morgan@example.com</td>
             </tr>
           </tbody>
         </table>
         <div class="parties-plain">
           <div class="parties-plain-row">
             <span class="parties-plain-label">Job Site Address:</span>
-            <span class="parties-plain-value">123 Main Street, Laurel, MD 20707</span>
+            <span class="parties-plain-value">456 Demo Lane, Austin, TX 78701</span>
           </div>
         </div>
       </div>
@@ -78,8 +78,8 @@ const LANDING_WO_PREVIEW_HTML = `
       <table class="content-table">
         <tbody>
           <tr><td class="table-label">Job type</td><td class="table-value">Repair</td></tr>
-          <tr><td class="table-label">Item / Structure</td><td class="table-value">Stainless steel 304 flange-to-pipe connection (2&quot; NPT)</td></tr>
-          <tr><td class="table-label">Work Requested</td><td class="table-value">TIG weld repair on root pass. Clean and re-pass with ER308L rod.</td></tr>
+          <tr><td class="table-label">Item / Structure</td><td class="table-value">Rooftop 3-ton condenser unit (Carrier 24ABC6)</td></tr>
+          <tr><td class="table-label">Work Requested</td><td class="table-value">Replace failed 60A fused disconnect, verify line voltage, and reconnect condenser per manufacturer wiring diagram.</td></tr>
           <tr><td class="table-label">Target Start Date</td><td class="table-value">May 4, 2026</td></tr>
           <tr><td class="table-label">Target Completion Date</td><td class="table-value">May 8, 2026</td></tr>
         </tbody>
@@ -90,19 +90,19 @@ const LANDING_WO_PREVIEW_HTML = `
     <h3 class="section-title">3. Scope of Work</h3>
     <div class="section-content">
       <ul class="content-bullets">
-        <li>TIG weld repair on root pass. Clean and re-pass with ER308L rod.</li>
-        <li>Installation of repaired/fabricated components</li>
-        <li>Grinding welds smooth</li>
+        <li>Replace failed 60A fused disconnect, verify line voltage, and reconnect condenser per manufacturer wiring diagram.</li>
+        <li>Installation of replacement disconnect and reconnection of condenser wiring</li>
+        <li>Removal and/or disassembly of existing components</li>
       </ul>
-      <p class="content-paragraph">All materials will be provided by Mike's Custom Fabrications.</p>
+      <p class="content-paragraph">All materials will be provided by Ridgeline Mechanical LLC.</p>
     </div>
   </div>
   <div class="agreement-section">
     <h3 class="section-title">4. Exclusions</h3>
     <div class="section-content">
       <ul class="content-bullets">
-        <li>Painting, powder coating, or any surface finishing</li>
-        <li>Replacement of rusted sections beyond the defined repair area</li>
+        <li>Painting, patching, or cosmetic surface finishing</li>
+        <li>Replacement of damaged or deteriorated materials beyond the defined scope area</li>
         <li>Permit acquisition or code compliance inspections</li>
         <li>Any structural engineering assessment or certification</li>
         <li>Work not specified in Section 3 above</li>
@@ -114,7 +114,7 @@ const LANDING_WO_PREVIEW_HTML = `
     <div class="section-content">
       <ul class="content-bullets">
         <li>Provide clear, unobstructed access to the work area at the scheduled time</li>
-        <li>Ensure weather conditions are suitable for outdoor welding (no precipitation, wind below 25 mph)</li>
+        <li>Ensure weather conditions are suitable for outdoor work (no precipitation, unsafe wind, or extreme temperatures)</li>
         <li>Confirm no hazardous materials (asbestos, lead paint, pressurized lines) are present in or adjacent to the work area</li>
         <li>Designate a point of contact who is reachable during the work period</li>
       </ul>
@@ -127,9 +127,9 @@ const LANDING_WO_PREVIEW_HTML = `
       <table class="content-table">
         <tbody>
           <tr><td class="table-label">Price Type</td><td class="table-value">Fixed Price</td></tr>
-          <tr><td class="table-label">Total Contract Price</td><td class="table-value">$2,500.00</td></tr>
-          <tr><td class="table-label">Deposit Required</td><td class="table-value">$250.00</td></tr>
-          <tr><td class="table-label">Balance Due</td><td class="table-value">$2,250.00</td></tr>
+          <tr><td class="table-label">Total Contract Price</td><td class="table-value">$1,850.00</td></tr>
+          <tr><td class="table-label">Deposit Required</td><td class="table-value">$185.00</td></tr>
+          <tr><td class="table-label">Balance Due</td><td class="table-value">$1,665.00</td></tr>
         </tbody>
       </table>
       <p class="content-note">Note: Customers are subject to applicable state and local sales tax on labor and materials as required by law. Service Provider will include applicable taxes on the final invoice.</p>
@@ -147,11 +147,11 @@ const LANDING_WO_PREVIEW_HTML = `
     <h3 class="section-title">8. Workmanship Warranty</h3>
     <div class="section-content">
       <p class="content-paragraph">Upon completion of the work and the Customer approval, responsibility for the repaired/fabricated item transfers back to the Customer. The Service Provider is only responsible for workmanship defects as outlined in the Workmanship Warranty section.</p>
-      <p class="content-paragraph">The Service Provider guarantees the welding workmanship for 30 days from the completion date.</p>
+      <p class="content-paragraph">The Service Provider guarantees the workmanship on work performed under this agreement for 30 days from the completion date.</p>
       <p class="content-paragraph">Covers:</p>
       <ul class="content-bullets">
-        <li>Defects in welding workmanship</li>
-        <li>Failure of weld joints under normal use</li>
+        <li>Defects in workmanship on work performed under this agreement</li>
+        <li>Failure of completed work under normal use</li>
       </ul>
       <p class="content-paragraph">Does NOT Cover:</p>
       <ul class="content-bullets">
@@ -160,14 +160,14 @@ const LANDING_WO_PREVIEW_HTML = `
         <li>Damage from accidents, impacts, or overloading</li>
         <li>Normal wear and tear</li>
         <li>Rust or corrosion (unless specifically coated)</li>
-        <li>Structural failures unrelated to the weld repair</li>
+        <li>Structural failures unrelated to the work performed under this agreement</li>
       </ul>
     </div>
   </div>
   <div class="agreement-section">
     <h3 class="section-title">9. Liability &amp; Indemnification</h3>
     <div class="section-content">
-      <p class="content-paragraph">The Service Provider's total liability under this agreement shall not exceed $2,500.00. The Service Provider shall not be liable for indirect, incidental, or consequential damages. The Customer agrees to indemnify and hold the Service Provider harmless from claims arising from the Customer's misuse or modification of the work after completion. Additionally, The Service Provider is not responsible for work performed by other contractors, modifications made after completion of this agreement, issues arising from prior repairs or work by others, or damage caused by misuse after work completion.</p>
+      <p class="content-paragraph">The Service Provider's total liability under this agreement shall not exceed $1,850.00. The Service Provider shall not be liable for indirect, incidental, or consequential damages. The Customer agrees to indemnify and hold the Service Provider harmless from claims arising from the Customer's misuse or modification of the work after completion. Additionally, The Service Provider is not responsible for work performed by other contractors, modifications made after completion of this agreement, issues arising from prior repairs or work by others, or damage caused by misuse after work completion.</p>
     </div>
   </div>
   <div class="agreement-section">
@@ -191,7 +191,7 @@ const LANDING_WO_PREVIEW_HTML = `
           <div class="signature-block-identifier">Customer</div>
           <div class="signature-field">
             <span class="signature-field-label">Name</span>
-            <div class="signature-field-value">John Smith</div>
+            <div class="signature-field-value">Alex Morgan</div>
           </div>
           <div class="signature-field">
             <span class="signature-field-label">Signature</span>
@@ -206,12 +206,12 @@ const LANDING_WO_PREVIEW_HTML = `
           <div class="signature-block-identifier">Service Provider</div>
           <div class="signature-field">
             <span class="signature-field-label">Name</span>
-            <div class="signature-field-value">Mikey Jones</div>
+            <div class="signature-field-value">Jamie Ridgeline</div>
           </div>
           <div class="signature-field">
             <span class="signature-field-label">Signature</span>
             <div class="signature-field-value">
-              <div class="signature-autofill-name">Mikey Jones</div>
+              <div class="signature-autofill-name">Jamie Ridgeline</div>
             </div>
           </div>
           <div class="signature-field">
@@ -244,18 +244,18 @@ const LANDING_INVOICE_PREVIEW_HTML = `
         </tr>
         <tr>
           <td class="table-label">Name</td>
-          <td class="table-value">Mike's Custom Fabrications</td>
-          <td class="table-value">John Smith</td>
+          <td class="table-value">Ridgeline Mechanical LLC</td>
+          <td class="table-value">Alex Morgan</td>
         </tr>
         <tr>
           <td class="table-label">Phone</td>
-          <td class="table-value">(484) 654-1525</td>
-          <td class="table-value">(651) 548-6548</td>
+          <td class="table-value">(555) 010-0198</td>
+          <td class="table-value">(555) 010-0199</td>
         </tr>
         <tr>
           <td class="table-label">Email</td>
-          <td class="table-value">mikey@customfab.com</td>
-          <td class="table-value">johnsmith@industry.com</td>
+          <td class="table-value">service@example.com</td>
+          <td class="table-value">alex.morgan@example.com</td>
         </tr>
       </tbody>
     </table>
@@ -292,10 +292,10 @@ const LANDING_INVOICE_PREVIEW_HTML = `
     </thead>
     <tbody>
       <tr>
-        <td class="table-value">Stainless steel 304 flange-to-pipe connection (2&quot; NPT) — TIG weld repair on root pass. Clean and re-pass with ER308L rod.</td>
+        <td class="table-value">Rooftop 3-ton condenser — replace failed disconnect and reconnect per manufacturer wiring diagram.</td>
         <td class="table-value" style="text-align:right">1</td>
-        <td class="table-value" style="text-align:right">$2,500.00</td>
-        <td class="table-value" style="text-align:right">$2,500.00</td>
+        <td class="table-value" style="text-align:right">$1,850.00</td>
+        <td class="table-value" style="text-align:right">$1,850.00</td>
       </tr>
     </tbody>
   </table>
@@ -304,15 +304,15 @@ const LANDING_INVOICE_PREVIEW_HTML = `
       <tbody>
         <tr>
           <td class="table-label">Subtotal</td>
-          <td class="table-value" style="text-align:right">$2,500.00</td>
+          <td class="table-value" style="text-align:right">$1,850.00</td>
         </tr>
         <tr>
           <td class="table-label">Tax (6%)</td>
-          <td class="table-value" style="text-align:right">$150.00</td>
+          <td class="table-value" style="text-align:right">$111.00</td>
         </tr>
         <tr class="invoice-total-row">
           <td class="table-label"><strong>Total</strong></td>
-          <td class="table-value" style="text-align:right"><strong>$2,650.00</strong></td>
+          <td class="table-value" style="text-align:right"><strong>$1,961.00</strong></td>
         </tr>
       </tbody>
     </table>
@@ -371,10 +371,14 @@ function DocThumbnail({ htmlMarkup, onClick, ariaLabel }: { htmlMarkup: string; 
   );
 }
 
+const FEEDBACK_MAILTO =
+  'mailto:hello@ironwork.app?subject=IronWork%20feedback';
+
 export interface HomePageProps {
   userId: string | null;
   profile: BusinessProfile | null;
   onCreateAgreement: () => void;
+  onLoadSampleJob?: () => void;
   onOpenWorkOrders: () => void;
   onOpenWorkOrderDetail: (jobId: string) => void;
 }
@@ -383,6 +387,7 @@ export function HomePage({
   userId,
   profile,
   onCreateAgreement,
+  onLoadSampleJob,
   onOpenWorkOrders,
   onOpenWorkOrderDetail,
 }: HomePageProps) {
@@ -496,19 +501,66 @@ export function HomePage({
   if (!signedIn) {
     return (
       <div className="home-page home-page--guest">
+        <p className="home-guest-feedback">
+          <a
+            className="home-guest-feedback-link"
+            href={FEEDBACK_MAILTO}
+            onClick={() => trackAnalyticsEvent('feedback_clicked')}
+          >
+            Give feedback
+          </a>
+        </p>
         <section className="home-hero">
           <h1 className="home-hero-lead">
             Pros don&apos;t work on a promise.{' '}
             <span className="home-hero-lead-second">Your job, your terms.</span>
           </h1>
           <div className="home-hero-sub-block">
+            <p className="home-hero-audience">
+              For independent contractors in the skilled trades — scope disputes, unpaid extras, and late payments
+              included.
+            </p>
             <p className="home-hero-sub">Ironclad scope. Signed price. Paid on time.</p>
             <p className="home-hero-sub home-hero-sub--timing">Ready in 2 minutes.</p>
+          </div>
+          <div className="home-hero-tester" role="note">
+            <p className="home-hero-tester-eyebrow">Built for the trades. Help us make it better.</p>
+            <p className="home-hero-tester-copy">
+              We&apos;re looking for 30 independent contractors to try IronWork and tell us what works, what
+              doesn&apos;t, and what&apos;s missing.
+            </p>
+            <p className="home-hero-tester-badge">Founding Tester — Free Access</p>
           </div>
           <button type="button" className="btn-primary btn-large home-hero-cta" onClick={onCreateAgreement}>
             Create my first work order
           </button>
-          <p className="home-hero-trust">Free while we&apos;re in beta. No credit card, no commitment.</p>
+          {onLoadSampleJob ? (
+            <div className="home-hero-secondary-actions">
+              <button
+                type="button"
+                className="btn-secondary home-hero-secondary-cta"
+                onClick={() => {
+                  trackAnalyticsEvent('tester_cta_clicked');
+                  onLoadSampleJob();
+                }}
+              >
+                Try a sample job
+              </button>
+              <button
+                type="button"
+                className="home-hero-text-cta"
+                onClick={() => {
+                  trackAnalyticsEvent('tester_cta_clicked');
+                  onCreateAgreement();
+                }}
+              >
+                Join as a founding tester
+              </button>
+            </div>
+          ) : null}
+          <p className="home-hero-trust">
+            Founding testers get full access free while we&apos;re in beta. No credit card, no commitment.
+          </p>
         </section>
 
         <section className="home-proof-stats" aria-label="Why this exists">
@@ -758,7 +810,11 @@ export function HomePage({
         <footer className="home-landing-footer">
           <p className="home-landing-tagline">Send the invoice. Cash the check. Move on.</p>
           <nav className="home-landing-footer-nav" aria-label="Legal and contact">
-            <a className="home-landing-footer-link" href="/contact.html">
+            <a
+              className="home-landing-footer-link"
+              href="/contact.html"
+              onClick={() => trackAnalyticsEvent('feedback_clicked')}
+            >
               Contact
             </a>
             <a className="home-landing-footer-link" href="/terms.html">

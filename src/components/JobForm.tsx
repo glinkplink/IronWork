@@ -165,6 +165,8 @@ interface JobFormProps {
   onOwnerBusinessPhoneChange?: (value: string) => void;
   /** Opens agreement preview (e.g. switches to Preview tab and scrolls to top). */
   onGoToPreview?: () => void;
+  /** Loads the fictional founding-tester sample job (parent handles unsaved confirmation). */
+  onLoadSampleJob?: () => void;
 }
 
 export function JobForm({
@@ -180,6 +182,7 @@ export function JobForm({
   onOwnerLastNameChange,
   onOwnerBusinessPhoneChange,
   onGoToPreview,
+  onLoadSampleJob,
 }: JobFormProps) {
   const materialsWelderLabel = businessName?.trim() || 'Service Provider';
   const [rawPrice, setRawPrice] = useState(() => (job.price === 0 ? '' : String(job.price)));
@@ -804,6 +807,17 @@ export function JobForm({
 
   return (
     <form className="job-form" onSubmit={(e) => e.preventDefault()}>
+      {onLoadSampleJob ? (
+        <div className="job-form-sample-bar">
+          <p className="job-form-sample-copy">
+            New here? Load a realistic sample job to preview a full agreement in seconds. Fictional
+            contacts only — nothing is sent automatically.
+          </p>
+          <button type="button" className="btn-secondary job-form-sample-btn" onClick={onLoadSampleJob}>
+            Load sample job
+          </button>
+        </div>
+      ) : null}
       {showOwnerNameFields && (
         <section className="form-section job-form-your-information">
           <h2>Your Information</h2>
@@ -1101,7 +1115,7 @@ export function JobForm({
             value={job.requested_work}
             onChange={(e) => updateField('requested_work', e.target.value)}
             required
-            placeholder="Repair cracked weld joints and reinforce connections"
+            placeholder="Replace failed disconnect and reconnect condenser per manufacturer spec"
             rows={3}
           />
         </div>
@@ -1155,7 +1169,7 @@ export function JobForm({
               checked={job.grinding_included}
               onChange={(e) => updateField('grinding_included', e.target.checked)}
             />
-            <span>Grinding Included</span>
+            <span>Grinding / finish prep included</span>
           </label>
           <label className="checkbox-label">
             <input

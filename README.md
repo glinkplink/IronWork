@@ -1,6 +1,6 @@
 # IronWork
 
-Mobile-first work orders, e-signatures, and invoices for welders.
+Mobile-first work orders, e-signatures, and invoices for independent skilled-trades contractors.
 
 **Live app:** [ironwork.app](https://ironwork.app) — create a work order, preview the agreement, and walk the full flow without cloning anything.
 
@@ -10,10 +10,10 @@ IronWork turns a jobsite conversation into a signed work order, clean PDF, chang
 
 ---
 
-## Built for welding jobs
+## Built for contractor jobs
 
-- **Lock scope before the first bead** — customer, job site, welding work, materials, exclusions, and payment terms in one mobile form
-- **Protect against scope creep** — signed change orders when repairs expose more damage or the customer adds fabrication
+- **Lock scope before work starts** — customer, job site, scope, materials, exclusions, and payment terms in one mobile form
+- **Protect against scope creep** — signed change orders when repairs expose more damage or the customer adds extras
 - **Keep paperwork tied to the job** — work orders, change orders, signed PDFs, invoices, and clients organized in one place
 - **Send documents from the truck** — preview, e-sign, download PDFs, and issue invoices without rebuilding paperwork by hand
 - **Get paid with less chasing** — Stripe payment links, deposits, taxes, late fees, and signed change-order line items on one invoice per job
@@ -21,7 +21,7 @@ IronWork turns a jobsite conversation into a signed work order, clean PDF, chang
 ## Workflow
 
 1. **Create the work order** — customer, job site, scope, exclusions, price, deposit, schedule, warranty
-2. **Preview the agreement** — numbered, plain-language sections built for welding jobs
+2. **Preview the agreement** — numbered, plain-language sections built for contractor jobs
 3. **Send for signature** — DocuSeal e-sign, resend, offline-signed fallback, signed PDF tracking
 4. **Manage changes** — change orders from work-order detail; signature required before billing
 5. **Invoice the job** — PDF invoice, signed change orders as line items, email send, optional payment link, payment tracking

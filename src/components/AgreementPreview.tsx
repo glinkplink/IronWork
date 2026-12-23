@@ -29,6 +29,7 @@ import { toUserFacingError } from '../lib/user-facing-error';
 import { useScaledPreview } from '../hooks/useScaledPreview';
 import { supabase } from '../lib/supabase';
 import { classifyWorkOrderActivation, trackAnalyticsEvent } from '../lib/analytics';
+import { isFoundingTesterSampleJob, isSampleJobForAnalytics } from '../lib/founding-tester-sample';
 import './ScaledPreview.css';
 import './AgreementPreview.css';
 
@@ -193,7 +194,19 @@ export function AgreementPreview({
     window.scrollTo(0, 0);
   }, []);
 
+  const woPreviewedRef = useRef(false);
+  useEffect(() => {
+    if (woPreviewedRef.current || sections.length === 0) return;
+    woPreviewedRef.current = true;
+    trackAnalyticsEvent('wo_previewed', { is_sample: isSampleJobForAnalytics(job) });
+  }, [sections.length, job]);
+
   const performEsignSend = async (jobId: string, welderJob: WelderJob, prof: BusinessProfile | null) => {
+    if (isFoundingTesterSampleJob(welderJob)) {
+      throw new Error(
+        'Replace the sample customer contact info with a real customer before sending for signature.'
+      );
+    }
     const agreementSections = generateAgreement(welderJob, prof);
     const providerSignatureDataUrl = await buildDocusealProviderSignatureImage(
       prof?.owner_name?.trim() || ''

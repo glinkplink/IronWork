@@ -21,6 +21,7 @@ import { buildInitialProfileDefaults } from './lib/defaults';
 import { getInvoice, getInvoiceByJobId } from './lib/db/invoices';
 import { getChangeOrderById } from './lib/db/change-orders';
 import { getJobById } from './lib/db/jobs';
+import type { WelderJob } from './types';
 import type { BusinessProfile, ChangeOrder, Job } from './types/db';
 import { ClipboardList, FileText, Home, Plus, Settings, Users } from 'lucide-react';
 import { useInvoiceFlow } from './hooks/useInvoiceFlow';
@@ -29,6 +30,12 @@ import { useWorkOrderDraft } from './hooks/useWorkOrderDraft';
 import { normalizeOwnerFullName } from './lib/owner-name';
 import { clearPendingCapture, readPendingCapture, savePendingCapture } from './lib/pending-capture';
 import { trackAnalyticsEvent } from './lib/analytics';
+import {
+  clearSampleDraftSession,
+  isFoundingTesterSampleJob,
+  isSampleDraftSessionActive,
+  markWorkOrderStartedSession,
+} from './lib/founding-tester-sample';
 import './App.css';
 
 const loadAgreementPreview = () =>
@@ -213,6 +220,35 @@ function App() {
     navigateTo,
     loadProfile,
     clearGuestInformationFields
+  );
+
+  const suppressWoStartedRef = useRef(false);
+
+  const handleJobChange = useCallback(
+    (next: Parameters<typeof draftFlow.setJob>[0]) => {
+      const trackUserEdit = (job: WelderJob) => {
+        if (suppressWoStartedRef.current) return;
+        const stillSample =
+          isSampleDraftSessionActive() && isFoundingTesterSampleJob(job);
+        if (!stillSample && markWorkOrderStartedSession()) {
+          trackAnalyticsEvent('wo_started');
+        }
+        if (isSampleDraftSessionActive() && !isFoundingTesterSampleJob(job)) {
+          clearSampleDraftSession();
+        }
+      };
+      if (typeof next === 'function') {
+        draftFlow.setJob((prev) => {
+          const job = next(prev);
+          trackUserEdit(job);
+          return job;
+        });
+      } else {
+        trackUserEdit(next);
+        draftFlow.setJob(next);
+      }
+    },
+    [draftFlow]
   );
 
   const handleCaptureAndSave = async (capture: {
@@ -551,6 +587,7 @@ function App() {
       userId={user?.id ?? null}
       profile={profile ?? null}
       onCreateAgreement={draftFlow.createNewAgreement}
+      onLoadSampleJob={draftFlow.loadSampleJob}
       onOpenWorkOrders={openWorkOrders}
       onOpenWorkOrderDetail={(jobId) => handleOpenWorkOrderDetail(jobId, 'top')}
     />
@@ -757,7 +794,14 @@ function App() {
         <JobForm
           userId={user?.id}
           job={draft.job}
-          onChange={draftFlow.setJob}
+          onChange={handleJobChange}
+          onLoadSampleJob={() => {
+            suppressWoStartedRef.current = true;
+            draftFlow.loadSampleJob();
+            window.setTimeout(() => {
+              suppressWoStartedRef.current = false;
+            }, 0);
+          }}
           businessName={profile?.business_name}
           ownerFirstName={ownerFirstName}
           ownerLastName={ownerLastName}
@@ -990,9 +1034,8 @@ function App() {
               <button
                 className="btn-danger"
                 onClick={() => {
-                  draftFlow.closeUnsavedModal();
                   clearGuestInformationFields();
-                  draftFlow.doCreateNewAgreement(profile);
+                  draftFlow.discardUnsavedWorkOrder();
                 }}
               >
                 Discard

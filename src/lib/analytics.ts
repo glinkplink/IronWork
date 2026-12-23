@@ -1,6 +1,11 @@
 /**
  * Umami custom events (no PII). Funnel for beta onboarding:
  * - demo_preview_open { kind }
+ * - tester_cta_clicked
+ * - sample_started
+ * - wo_started (once per tab session)
+ * - wo_previewed { is_sample }
+ * - feedback_clicked
  * - registration_complete
  * - work_order_created { activation: genuine|draft }
  * - work_order_pdf_download { activation, context? }
