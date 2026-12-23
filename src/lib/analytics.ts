@@ -42,15 +42,6 @@ function canTrack(): boolean {
   return true;
 }
 
-export function trackSpaPageview(pathname: string): void {
-  if (!canTrack()) return;
-  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  window.umami!.track((props) => ({
-    ...props,
-    url: path,
-  }));
-}
-
 export function trackAnalyticsEvent(
   name: string,
   data?: Record<string, string | number | boolean>
